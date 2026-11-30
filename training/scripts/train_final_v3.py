@@ -1,5 +1,4 @@
-"""Final-v3 (CT_SS): frozen full-pool fit, one sealed readout, and all-data refit. No adaptive choices.
-Derived from train_final_v2.py by scripts/prepare_final_v3.py; only members, core and weight cache differ."""
+"""Final-v3 (CT_SS): frozen full-pool fit, one sealed readout, and all-data refit. No adaptive choices."""
 import sys
 sys.dont_write_bytecode = True
 import os

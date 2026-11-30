@@ -1,0 +1,2 @@
+ONNX vs torch convnext_tiny: max|logit diff| = 1.812e-05
+ONNX vs torch swin_s: max|logit diff| = 1.788e-05

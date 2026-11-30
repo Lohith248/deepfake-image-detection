@@ -1,0 +1,13 @@
+# fold_metrics.csv: per-fold development results of the shipped pair (ConvNeXt-Tiny + Swin-S), five grouped folds of the 5,950-image development pool.
+# Aggregates only: no image ids, no per-image scores, no test or holdout data. Each fold is scored by models that did not train on it (out-of-fold).
+# auc_*: original-view AUC-ROC on the held-out fold, from unrounded values (technical report Sections 6 and 7.1 print them to 4 decimals); the ensemble is the equal mean of the two logits.
+# gain_over_better_member = auc_ensemble minus the larger of the two member AUCs. spearman_member_scores = Spearman correlation of the two members' scores on the fold.
+# jaccard_hardest_10pct = Jaccard index of the sets of the hardest 10% of images of the two members (overlap statistic quoted in Section 6).
+# The last row is the mean over the five folds (gain: mean of the five per-fold gains).
+fold,n_images,auc_convnext_tiny,auc_swin_s,auc_ensemble,gain_over_better_member,spearman_member_scores,jaccard_hardest_10pct
+0,1191,0.905738,0.907425,0.910820,0.003395,0.902,0.60
+1,1190,0.916239,0.911172,0.919632,0.003393,0.874,0.62
+2,1190,0.904039,0.906014,0.910093,0.004079,0.896,0.63
+3,1190,0.883994,0.892364,0.892525,0.000161,0.886,0.66
+4,1189,0.898998,0.895863,0.902198,0.003200,0.905,0.64
+mean,,0.901802,0.902567,0.907054,0.002846,,

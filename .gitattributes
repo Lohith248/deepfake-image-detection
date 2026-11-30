@@ -1,3 +1,1 @@
-* text=auto
-*.pdf binary
-*.png binary
+* text=auto eol=lf

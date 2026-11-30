@@ -206,7 +206,7 @@ Pooled confusion matrix (rows true, columns predicted; fake = 1): real 2578 corr
 
 **Method.** Grad-CAM on the last feature stage of each member. The maps explain the ensemble's predicted class: the positive fake logit when the ensemble says fake, the negative logit when it says real. Maps are upsampled to 224 px and normalised per image. We show both members side by side.
 **Images.** Twelve development-pool images chosen by a rule fixed before any map was computed: the first four correct fakes, four correct reals, two false positives and two false negatives, by image ID. The maps come from fold-0 development checkpoints, so every image was out-of-fold for the model that explains it. No holdout or test image was used.
-![Grad-CAM overview, four cases](assets/gradcam_ctss_overview.png)
+![Grad-CAM overview, four cases](../assets/gradcam_ctss_overview.png)
 
 
 **What we see (descriptive, 12 images).**

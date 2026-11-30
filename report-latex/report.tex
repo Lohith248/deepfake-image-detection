@@ -1,0 +1,183 @@
+% Deepfake ML Hackathon (Synergy '26, IIIT Bangalore): two-page report.
+% Build: pdflatex report.tex (run twice). Figures are in figures/.
+\documentclass[10pt,a4paper,twocolumn]{article}
+\usepackage[a4paper,top=0.95cm,bottom=1.0cm,left=1.2cm,right=1.2cm,columnsep=0.55cm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{newtxtext,newtxmath}
+\usepackage[scaled=0.86]{inconsolata}
+\usepackage{microtype}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{xcolor}
+\usepackage{colortbl}
+\usepackage{enumitem}
+\usepackage[font=footnotesize,labelfont=bf,skip=3pt]{caption}
+\usepackage{titlesec}
+\usepackage[hidelinks,pdftitle={Four Eyes on a Face: a four-model ensemble for detecting AI-manipulated faces},pdfauthor={Lohith},pdfcreator={},pdfproducer={}]{hyperref}
+
+\definecolor{accent}{HTML}{1F4E79}
+\definecolor{soft}{HTML}{EAF1F8}
+\definecolor{good}{HTML}{1E6B3A}
+\titleformat{\section}{\normalfont\bfseries\color{accent}}{\thesection}{0.45em}{}
+\titlespacing*{\section}{0pt}{5pt}{2pt}
+\makeatletter
+\renewcommand\normalsize{\@setfontsize\normalsize{9.5pt}{11.0pt}}
+\makeatother
+\normalsize
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{2.1pt}
+\setlist{nosep,leftmargin=1.1em,topsep=1pt}
+\setlength{\tabcolsep}{3.2pt}
+\renewcommand{\arraystretch}{1.05}
+\setlength{\textfloatsep}{6pt}
+\setlength{\dbltextfloatsep}{6pt}
+\setlength{\floatsep}{4pt}
+\setlength{\abovecaptionskip}{2pt}
+\pagestyle{empty}
+\raggedbottom
+\newcommand{\tsm}{\fontsize{8}{9.4}\selectfont}
+\newcommand{\code}[1]{\texttt{\small #1}}
+\newcommand{\head}[1]{\textbf{#1.}}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+
+\begin{document}
+
+\twocolumn[{%
+\begin{center}
+{\LARGE\bfseries\color{accent} Four Eyes on a Face}\\[3pt]
+{\large\bfseries A four-model ensemble for detecting AI-manipulated faces}\\[5pt]
+{\normalsize \textbf{Lohith} \;$\cdot$\; Team lohithpasumarthi25 \;$\cdot$\; Deepfake ML Hackathon, Synergy '26, IIIT Bangalore \;$\cdot$\; 14 November 2026}\\[5pt]
+\colorbox{soft}{\parbox{\dimexpr\textwidth-2\fboxsep}{\centering\small
+\textbf{Validation AUC 0.9116} (5 folds, out-of-fold) \quad$\cdot$\quad F1 0.881 at threshold 0.5 \quad$\cdot$\quad \textbf{132.7\,s for 3{,}000 images on a Tesla T4}\\
+ConvNeXt-Tiny + Swin-S + CLIP ViT-L/14 + DINOv2 ViT-L/14 \quad$\cdot$\quad trained only on the 7{,}000 provided images}}
+\end{center}
+\vspace{1pt}
+\centering
+\includegraphics[width=0.67\textwidth]{figures/fig_architecture_short.png}
+\captionof{figure}{How a prediction is made. Each of the four networks returns one number (a logit) for how fake the face looks. We average the four with equal weights, apply a sigmoid to get the confidence, and output label 1 (fake) when it is 0.5 or more. Nothing in this last step is learned.}
+\vspace{6pt}
+}]
+
+\section{Problem and approach}
+The task is to decide whether a $224{\times}224$ face image is real or AI-manipulated and to give a confidence that it is fake. The main score is AUC, which rewards ranking fake images above real ones. Three properties of the task decided our design.
+
+\head{The test set contains manipulation methods the model has not seen} Detectors built around the artefacts of one generator tend to fail on the next one, so we fine-tune general image models on the whole image. We also add two large encoders, CLIP and DINOv2, that were pre-trained on very broad image collections. Published benchmarks report that such encoders transfer to new generators better than ImageNet-only models: AI-GenBench gives AUROC 95.6 for DINOv2-L and 94.8 for CLIP-L against 90.2 for EfficientNet-B0. That is a different task, so for us it is a reason to try them, not a result.
+
+\head{The training labels are noisy} The organisers warn about ambiguous labels, and we measured the effect: about 9\% of the labels behave as if they were flipped at random (Section~5). A loss that tolerates wrong labels gave the largest single improvement in the project.
+
+\head{Robustness and speed carry 40 of the 100 points} We train with mild image corruptions, test every design on corrupted copies of the validation images, and run the two large encoders in half precision (FP16), which makes inference four times faster.
+
+\head{Rules} All training uses only the 7{,}000 provided images: no external data, no pseudo-labels, no face detector and no weights trained for deepfake detection. CLIP and DINOv2 are general-purpose models. We asked the organisers before using them, and they confirmed that such models are allowed when the report names them (Table~1).
+
+\begin{figure*}[t]
+\centering
+\includegraphics[height=3.15cm]{figures/fig_gradcam_overview.png}\hfill
+\includegraphics[height=3.15cm]{figures/fig_attention_vit.png}
+\caption{\textbf{Left:} Grad-CAM for ConvNeXt-Tiny and Swin-S (fold-0 development models, on images they did not train on). Correct decisions focus on the face; errors drift to hair, background or the image border. \textbf{Right:} the same kind of map for CLIP and DINOv2 on the same faces (pool images that the shipped encoders saw in training). 32\% (CLIP) and 46\% (DINOv2) of the map falls in the central half of the image, against 25\% for a uniform map, and the two encoders highlight different parts of the same face.}
+\end{figure*}
+
+\section{Model}
+\par\smallskip\noindent\begin{minipage}{\columnwidth}
+\centering\tsm
+\begin{tabularx}{\columnwidth}{@{}p{2.05cm} p{2.7cm} Y l@{}}
+\toprule
+\textbf{Member} & \textbf{Starting weights} & \textbf{What we fine-tune} & \textbf{Prec.}\\
+\midrule
+ConvNeXt-Tiny & \raggedright torchvision, ImageNet-1K (BSD-3) & all 28.6\,M parameters & FP32\\
+Swin-S & \raggedright torchvision, ImageNet-1K (BSD-3) & all 49.6\,M parameters & FP32\\
+CLIP ViT-L/14 & \raggedright OpenAI CLIP ViT-L/14 (MIT) & LayerNorms and a linear head & FP16\\
+\raggedright DINOv2 ViT-L/14 (4~registers) & \raggedright Meta DINOv2 (Apache-2.0) & LoRA ($r{=}16$, $\alpha{=}32$) on attention layers, LayerNorms and a head: 2.46\,M parameters & FP16\\
+\bottomrule
+\end{tabularx}
+\captionof{table}{The four members. The two encoders are the timm releases \texttt{vit\_large\_patch14\_\allowbreak clip\_224.openai} (rev.\ \texttt{18d05354}) and \texttt{vit\_large\_patch14\_\allowbreak reg4\_dinov2.lvd142m} (rev.\ \texttt{f3c408e7}). File hashes are in \texttt{provenance.json}.}
+\end{minipage}\par\smallskip
+\head{Why four different models} Each one sees a face differently. ConvNeXt-Tiny is a convolutional network that builds up from local texture. Swin-S is a transformer that attends inside shifting windows. CLIP learned from images paired with text, and DINOv2 learned from images alone, without labels. Models that learn differently make different mistakes, and averaging cancels part of them (Table~2).
+
+\head{Fusion} The final score is the plain average of the four logits. We fit no ensemble weights and tune no threshold, so this step cannot overfit the validation data. Each member normalises its own input, and there is no face-detection step.
+
+\section{Training}
+\head{Validation split} Many training images come from the same source photo, so a random split would put near-copies of one face on both sides and inflate the score. We searched for such matches with perceptual hashes and SSIM, including mirrored copies and border strips, checked the candidates by hand, and merged them into 6{,}599 groups. A group is never split. From the groups we built a 5{,}950-image development pool with five class-balanced folds of about 1{,}190 images each, and a 1{,}050-image holdout. Every validation number here is out-of-fold: each image is scored by models that never trained on it or on any image of its group. The holdout was scored once and then returned to the training data of ConvNeXt-Tiny and Swin-S, so we quote no holdout score for the shipped weights.
+
+\head{Loss} All four members use Generalized Cross Entropy, $\mathcal{L}=(1-p_y^{\,q})/q$ with $q=0.7$. On images the model gets right it behaves like ordinary cross entropy. On images where the model is confident that the label is wrong, it limits the gradient, so a wrong label cannot pull the model as hard.
+
+\head{Optimiser} ConvNeXt-Tiny and Swin-S: AdamW, learning rate $10^{-4}$ for the backbone and $10^{-3}$ for the new head, weight decay 0.01, 2 warm-up epochs followed by cosine decay, 20 epochs, batch size 32, mixed-precision training, seed 17. We ship the exponential moving average of the weights (decay 0.999) from the last epoch. CLIP and DINOv2: the same loss and optimiser, batch size 32, 10 epochs (1 warm-up, then cosine), seed 17, learning rate $3{\times}10^{-4}$ (CLIP) or $2{\times}10^{-4}$ (DINOv2) on the tuned layers and $10^{-3}$ on the head.
+
+\head{Augmentation} Every image is flipped horizontally with probability 0.5. With probability 0.35 it then receives one corruption from six families: JPEG compression (quality 85 or 65), loss of resolution (down- and up-sampling, pixelation), photometric shifts (gamma, saturation, tint), tone changes (posterise, solarise, partial inversion), occlusion (a grey or coloured patch over 1--4\% of the image) and noise (Gaussian, salt-and-pepper), at mild (60\%) or moderate (40\%) strength. We left blur and geometric changes out of training on purpose, so that the robustness test includes kinds of damage the model has never seen.
+
+\head{Final fit} After all decisions were made, each member was trained once more from its pre-trained weights with the same recipe: ConvNeXt-Tiny and Swin-S on all 7{,}000 images, CLIP and \mbox{DINOv2} on the 5{,}950 pool images. We keep the last epoch and pick no checkpoints.
+
+\section{Hyperparameter choices}
+We chose every setting by a paired comparison: two variants trained on the same folds and scored the same way. The score, which we call the \emph{robust score}, is the clean validation AUC plus 0.4 times the weighted AUC over 51 corrupted versions (eight corruption families, severity levels weighted 0.50/0.35/0.15). Each acceptance rule was written down before its result was seen.
+\par\smallskip\noindent\begin{minipage}{\columnwidth}
+\centering\tsm
+\begin{tabularx}{\columnwidth}{@{}Y r l@{}}
+\toprule
+\textbf{Change} & \textbf{$\Delta$ score} & \textbf{Evidence}\\
+\midrule
+\rowcolor{soft} GCE loss vs.\ cross entropy (CE) & \textbf{+0.0153} & folds 0--1\\
+Label smoothing 0.1 vs.\ CE & $-0.0020$ & folds 0--1\\
+\rowcolor{soft} Two architectures vs.\ one & \textbf{+0.0042} & 5/5 folds up\\
+Swin-S vs.\ Swin-T as 2nd member & +0.0033 & 4/5 folds up\\
+ConvNeXt-S / -B as 2nd member & $-0.0081$ / $-0.0048$ & screening\\
+\rowcolor{soft} CLIP + DINOv2 added to the pair & \textbf{+0.0068} & 5/5 folds up\\
+CLIP / DINOv2 / both, no pair & $-0.0280$ / +0.0010 / +0.0027 & not 5/5\\
+Learning rate $\times0.5$ / $\times2$ ($\Delta$AUC) & $-0.0041$ / +0.0026 & 5 refits\\
+\bottomrule
+\end{tabularx}
+\captionof{table}{Comparisons behind the design, as change in robust score. Shaded rows were adopted. ``Pair'' is ConvNeXt-Tiny + Swin-S; the learning-rate row is ConvNeXt-Tiny alone. Differences under about 0.004 are fold-to-fold noise.}
+\end{minipage}\par\smallskip
+\head{Tested and rejected} Each of these missed the bar set for it and stayed inside fold noise: flip test-time augmentation (+0.0009), SAM optimiser (+0.0009), stacking several corruptions (+0.0023, up on 3 of 5 folds), EfficientNet-B0 as a third member ($-0.0003$), ImageNet-21k/22k starting weights (worse on all five backbones tested), and SigLIP\,2 ViT-L/16 as a fifth member (+0.0006 AUC; the bar was +0.0020). Weight decay, batch size, EMA and warm-up stayed fixed.
+
+\section{Results on validation data}
+\par\smallskip\noindent\begin{minipage}{\columnwidth}
+\centering\tsm\setlength{\tabcolsep}{2.9pt}
+\begin{tabular}{@{}lccccc|c@{}}
+\toprule
+Fold & 0 & 1 & 2 & 3 & 4 & \textbf{Mean}\\
+\midrule
+ConvNeXt-T + Swin-S & .9108 & .9196 & .9101 & .8925 & .9022 & .9071\\
+\textbf{All four (submitted)} & \textbf{.9140} & \textbf{.9202} & \textbf{.9175} & \textbf{.8962} & \textbf{.9100} & \textbf{.9116}\\
+Gain & \color{good}+.0032 & \color{good}+.0005 & \color{good}+.0074 & \color{good}+.0036 & \color{good}+.0078 & \color{good}\textbf{+.0045}\\
+\bottomrule
+\end{tabular}
+\captionof{table}{Out-of-fold AUC per fold. Pooling all 5{,}950 scores gives 0.9114 against 0.9066, a gain of +0.0048 (95\% bootstrap interval +0.0030 to +0.0067). \textbf{At threshold 0.5} the pooled scores give F1 0.8813, accuracy 0.8808, precision 0.8838 and recall 0.8788.}
+\end{minipage}\par\smallskip
+
+
+\head{Robustness} Over the 51 corrupted versions the weighted AUC is 0.9092 (0.9035 for the pair), only 0.0023 below the clean value. The hardest family is loss of resolution: AUC falls 0.0109 below clean for the ensemble and 0.0165 for the pair. The encoders help on that family in every fold.
+
+\head{Why AUC stops near 0.91} The out-of-fold scores split confidently in two (Fig.~3). 10.5\% of pool images sit on the wrong side for both ConvNeXt-Tiny and Swin-S, and 8.2\% are wrong by more than 4 logits. These are not borderline cases: the models are sure, and the label disagrees. A tail-ratio estimate puts the flip rate at about 9\% per class. With 9\% of labels flipped at random, even a perfect detector is marked wrong on those images, and its AUC is about $1-0.09=0.91$. On the images not flagged as likely label errors the ensemble reaches 0.998, an optimistic figure because the same models select that subset. So the model is close to the highest score this data can show.
+
+\par\smallskip\noindent\begin{minipage}{\columnwidth}\centering
+\includegraphics[width=0.72\columnwidth]{figures/fig_oof_scores.png}
+\captionof{figure}{Left: out-of-fold logits of the ConvNeXt-Tiny + Swin-S pair for each label (log scale). Each class has a sharp peak on the correct side and a flat shelf of confident scores on the wrong side, which is what randomly flipped labels look like. Right: pooled ROC curve; the dot marks the 0.5 threshold.}
+\end{minipage}\par\smallskip
+
+\section{Explainability, speed and export}
+\head{What the models look at} Fig.~2 shows Grad-CAM maps for all four members (4 of the 12 images in the package). A model-randomisation sanity check passed only in part, so the maps are illustrations, not proof of what the model uses.
+
+\head{Speed} The complete script on 3{,}000 images, timed from process start to exit, takes \textbf{132.7\,s on a Tesla T4} (median of two Kaggle runs; the warm-up run took 129.4\,s), 66.6\,s on an RTX~5060~Ti and 119\,s on an RTX~3060 laptop GPU. All are inside the 5-minute tier that earns full efficiency marks. With full-precision encoders the 5060~Ti run takes 268.9\,s, so FP16 is four times faster. It changes the final probability by at most 0.0056, flips no label and moves AUC by $+2.8{\times}10^{-6}$. Taken alone, the encoders move more (up to 0.027 for CLIP and 0.010 for DINOv2), above the 0.005 limit we had set per encoder. We kept FP16 and state the exception here.
+
+\head{Export} All four members run in PyTorch. ConvNeXt-Tiny and Swin-S also ship as a TensorFlow SavedModel (probabilities match PyTorch to $5.5{\times}10^{-7}$). CLIP and DINOv2 are PyTorch only.
+
+\section{Challenges and limitations}
+The main challenge was a ceiling. Once the pair reached about 0.907, larger backbones, different pre-training and optimiser changes all stayed inside fold noise. Section~5 explains why.
+\begin{itemize}
+\item The five folds were used for every decision, so 0.9116 is a validation number and not an estimate of the test score. Differences below about 0.005 cannot be resolved on this data, and the gain from the encoders (+0.0045) is right at that limit.
+\item None of our data contains unseen generators. Our case for the encoders on new manipulation methods rests on published results, and we claim no measured transfer gain.
+\item Robustness was measured on our own corruptions; the judges' variants are undisclosed. Heavy blur and pixelation remain weakest.
+\item The T4 time comes from one session. Repeated runs on one GPU give byte-identical output. Across GPUs or on a CPU, confidences can differ by about $10^{-4}$ (FP16), without changing a label.
+\end{itemize}
+
+\section{How to reproduce}
+{\raggedright
+\begin{enumerate}[label=\arabic*.]
+\item Install Python 3.10, then \code{pip install -r requirements.txt} (pinned: \code{torch==2.7.1}, \code{timm==1.0.22}). Inference needs no internet access.
+\item Keep \code{model\_weights.pt}, the \code{encoders/} folder, \code{release\_policy.json} and the three \code{.py} files together, then run:\\
+\colorbox{soft}{\parbox{\dimexpr\linewidth-2\fboxsep}{\ttfamily\footnotesize python inference\_script.py --test\_dir ./test/images/\\ \hspace*{1.2em}--weights ./model\_weights.pt --output predictions.csv}}\\
+It writes one row \code{image\_id,label,confidence} per image. \code{inferencescript.py} is the same script.
+\item Check files: \code{sha256sum -c SHA256SUMS}. Training code: \code{source-code.zip}, \code{source-encoders/}. Details: \code{technical-report.pdf}.
+\end{enumerate}}
+
+\end{document}

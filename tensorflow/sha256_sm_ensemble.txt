@@ -1,0 +1,4 @@
+2dc56fba1fa36c76ef5b16fb32bfaff65c933f69cbdd02c7ad445546bdd60495 *./fingerprint.pb
+d512ca1410037e470026fc8e3130194e16a89dfa8a5a538fde4b656ba450d643 *./saved_model.pb
+611e01ee5e06af5a20a27b9a6c1a1e01a0cb4239867df9dae84f61423c275025 *./variables/variables.data-00000-of-00001
+ad2f553522afdfe3bbe162330072d51aacc3b7f997169de3c68eac7c673a64f4 *./variables/variables.index

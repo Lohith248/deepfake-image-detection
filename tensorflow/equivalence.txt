@@ -1,0 +1,5 @@
+images: 64  (train pool, first 64 manifest rows)
+max |logit diff| convnext_tiny: 1.335e-05   swin_s: 2.003e-05
+max |prob diff|: 5.546e-07   labels identical: True   positives: 28/64
+CPU time 64 imgs (excl. decode warm-up): TF 11.7s   PyTorch 11.0s
+PASS

@@ -5,7 +5,9 @@ the SavedModel is NHWC, so the only difference is HWC (not CHW) layout. Needs on
 (torch is imported by deepfake_core_x1 but never used for compute here)."""
 import argparse, csv, sys
 from pathlib import Path
-sys.path.insert(0, str(Path(__file__).resolve().parent))
+HERE = Path(__file__).resolve().parent
+for _d in (HERE, HERE.parent):  # deepfake_core_x1.py ships one level up in the submission package
+    sys.path.insert(0, str(_d))
 import numpy as np
 import tensorflow as tf
 from deepfake_core_x1 import decode_rgb, enumerate_images

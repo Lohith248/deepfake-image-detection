@@ -7,7 +7,7 @@ import os
 from pathlib import Path
 
 import numpy as np
-from PIL import Image, ImageOps
+from PIL import Image, ImageFile, ImageOps
 import torch
 from torch import nn
 from torch.utils.data import Dataset, DataLoader
@@ -23,6 +23,7 @@ ARCHITECTURES = {
 }
 MEAN = torch.tensor([.485, .456, .406])[:, None, None]
 STD = torch.tensor([.229, .224, .225])[:, None, None]
+ImageFile.LOAD_TRUNCATED_IMAGES = True  # decode what is there instead of aborting on a cut-off JPEG
 EXTENSIONS = {'.jpg', '.jpeg', '.png', '.bmp', '.webp', '.tif', '.tiff'}
 
 
@@ -59,17 +60,25 @@ def enumerate_images(directory):
     if not directory.is_dir(): raise ValueError(f'Image directory missing: {directory}')
     paths = sorted((p for p in directory.iterdir() if p.is_file() and p.suffix.lower() in EXTENSIONS), key=lambda p: p.name)
     if not paths: raise ValueError('No supported images')
-    ids = [p.stem for p in paths]
-    if len(set(ids)) != len(ids): raise ValueError('Duplicate image stems across extensions')
+    seen = {}
+    for p in paths:  # one row per stem: prefer .jpg, else first by name (no crash on a.jpg + a.png)
+        if p.stem not in seen or (p.suffix.lower() == '.jpg' and seen[p.stem].suffix.lower() != '.jpg'): seen[p.stem] = p
+    paths = sorted(seen.values(), key=lambda p: p.name)
     return paths
 
 
 class ImageFolder(Dataset):
-    def __init__(self, directory): self.paths = enumerate_images(directory)
+    def __init__(self, directory):
+        self.paths = enumerate_images(directory)
+        self.failed = {}
     def __len__(self): return len(self.paths)
     def __getitem__(self, i):
         p = self.paths[i]
-        return to_tensor(decode_rgb(p)), p.stem
+        try:
+            return to_tensor(decode_rgb(p)), p.stem, 0
+        except ValueError as exc:  # keep the row: placeholder pixels now, score forced to 0.5 in the script
+            self.failed[p.stem] = str(exc)
+            return to_tensor(np.full((224, 224, 3), 128, np.uint8)), p.stem, 1  # flag 1 travels back from DataLoader workers (self.failed is per-process)
 
 
 def build_model(architecture, pretrained=False, weights_dir=None):
@@ -105,7 +114,7 @@ def save_bundle(path, architecture, model, provenance=None, purpose='E0 smoke on
 
 
 def load_bundle(path, device):
-    bundle = torch.load(path, map_location='cpu', weights_only=True)
+    bundle = torch.load(path, map_location='cpu', weights_only=True, mmap=True)
     if set(bundle) != {'metadata_json', 'members'}: raise ValueError('Unexpected bundle fields')
     meta = json.loads(bundle['metadata_json'])
     if meta.get('schema_version') != 1 or meta.get('input_size') != 224 or meta.get('normalization') != 'imagenet':
@@ -123,9 +132,10 @@ def load_bundle(path, device):
 
 
 @torch.inference_mode()
-def predict(models, loader, device, meta, precision='fp32'):
+def predict(models, loader, device, meta, precision='fp32', failed=None):
     ids, probabilities = [], []
-    for x, names in loader:
+    for x, names, bad in loader:
+        if failed is not None: failed.update(n for n, b in zip(names, bad.tolist()) if b)
         x = x.to(device)
         member_logits = []
         for model in models:

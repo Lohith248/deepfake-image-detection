@@ -1,0 +1,89 @@
+{
+  "rule": "Fold-0 out-of-fold images (never trained on by the fold-0 development checkpoints). CT_SS fold-0 ensemble at 0.5 defines four categories; first IDs in lexicographic order: 4 correct fake, 4 correct real, 2 false positive, 2 false negative. Fixed before any map was computed.",
+  "images": [
+    {
+      "image_id": "004d031f-effc-4a75-aed5-cd7c90b2c51a",
+      "category": "fake_correct",
+      "label": 1,
+      "relative_path": "hackathon_dataset\\train\\fake\\004d031f-effc-4a75-aed5-cd7c90b2c51a.jpg",
+      "fold": 0
+    },
+    {
+      "image_id": "0055a212-3aee-4d19-b776-bff18f2d00ec",
+      "category": "fake_correct",
+      "label": 1,
+      "relative_path": "hackathon_dataset\\train\\fake\\0055a212-3aee-4d19-b776-bff18f2d00ec.jpg",
+      "fold": 0
+    },
+    {
+      "image_id": "00c2c8ce-770f-4d96-a9f4-61df2821da2d",
+      "category": "fake_correct",
+      "label": 1,
+      "relative_path": "hackathon_dataset\\train\\fake\\00c2c8ce-770f-4d96-a9f4-61df2821da2d.jpg",
+      "fold": 0
+    },
+    {
+      "image_id": "018ba387-d7d0-437a-8419-f6ab8e4f1e2a",
+      "category": "fake_correct",
+      "label": 1,
+      "relative_path": "hackathon_dataset\\train\\fake\\018ba387-d7d0-437a-8419-f6ab8e4f1e2a.jpg",
+      "fold": 0
+    },
+    {
+      "image_id": "00511657-806e-4001-a314-8f98ad61e821",
+      "category": "real_correct",
+      "label": 0,
+      "relative_path": "hackathon_dataset\\train\\real\\00511657-806e-4001-a314-8f98ad61e821.jpg",
+      "fold": 0
+    },
+    {
+      "image_id": "00812cc2-4757-4fad-b8ff-dc6be24d1704",
+      "category": "real_correct",
+      "label": 0,
+      "relative_path": "hackathon_dataset\\train\\real\\00812cc2-4757-4fad-b8ff-dc6be24d1704.jpg",
+      "fold": 0
+    },
+    {
+      "image_id": "01710a87-09ae-41ca-959f-07e4864ed139",
+      "category": "real_correct",
+      "label": 0,
+      "relative_path": "hackathon_dataset\\train\\real\\01710a87-09ae-41ca-959f-07e4864ed139.jpg",
+      "fold": 0
+    },
+    {
+      "image_id": "02411d14-f19d-4ad9-817b-08b3ca8be3ed",
+      "category": "real_correct",
+      "label": 0,
+      "relative_path": "hackathon_dataset\\train\\real\\02411d14-f19d-4ad9-817b-08b3ca8be3ed.jpg",
+      "fold": 0
+    },
+    {
+      "image_id": "00490ad2-ced0-4f42-98c6-f20318358828",
+      "category": "false_positive",
+      "label": 0,
+      "relative_path": "hackathon_dataset\\train\\real\\00490ad2-ced0-4f42-98c6-f20318358828.jpg",
+      "fold": 0
+    },
+    {
+      "image_id": "0308d4af-3a53-4e7e-afb6-eab178c08d18",
+      "category": "false_positive",
+      "label": 0,
+      "relative_path": "hackathon_dataset\\train\\real\\0308d4af-3a53-4e7e-afb6-eab178c08d18.jpg",
+      "fold": 0
+    },
+    {
+      "image_id": "031f292d-4bfe-4585-adb0-1c903884975d",
+      "category": "false_negative",
+      "label": 1,
+      "relative_path": "hackathon_dataset\\train\\fake\\031f292d-4bfe-4585-adb0-1c903884975d.jpg",
+      "fold": 0
+    },
+    {
+      "image_id": "044f9862-79f8-42ba-979d-188a159a4596",
+      "category": "false_negative",
+      "label": 1,
+      "relative_path": "hackathon_dataset\\train\\fake\\044f9862-79f8-42ba-979d-188a159a4596.jpg",
+      "fold": 0
+    }
+  ]
+}

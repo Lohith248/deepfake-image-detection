@@ -1,6 +1,8 @@
 {
-  "schema_version": 1,
+  "schema_version": 2,
+  "configuration": "K4",
+  "encoder_precision": "fp16",
   "bundle_sha256": "01bbdc959f23213751d126e595b4f390d7239575a80c4800b8e62ddab8825306",
-  "cpu_fallback_enabled": true,
-  "reason": "Measured CPU correctness, agreement, zero label flips and <=1200s"
+  "cpu_fallback_enabled": false,
+  "reason": "K4 = ConvNeXt-T + Swin-S (FP32) + CLIP ViT-L/14 + DINOv2 ViT-L/14 reg4, with FP16 autocast for the two encoders only. FP16 vs FP32 for the whole ensemble: max |dprob| 0.0056, 0 label flips (per-encoder max |dprob| 0.027 and 0.0098); timings are in README.md. Set \"encoder_precision\": \"fp32\" for the FP32 variant (about 270 s per 3,000 images on an RTX 5060 Ti). CPU fallback is not measured for the encoders, so it stays disabled; the script still runs on CPU if CUDA is missing, with a warning."
 }

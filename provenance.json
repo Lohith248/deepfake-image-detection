@@ -1,0 +1,163 @@
+{
+ "package": "lohithpasumarthi25 submission",
+ "configuration": "K4",
+ "encoder_precision": "fp16",
+ "members": [
+  "convnext_tiny (CT)",
+  "swin_s (SS)",
+  "E1",
+  "E2"
+ ],
+ "fusion": "plain mean of logits, threshold 0.5",
+ "cnn_members": {
+  "file": "model_weights.pt",
+  "sha256": "01bbdc959f23213751d126e595b4f390d7239575a80c4800b8e62ddab8825306",
+  "note": "byte-identical to final-v3b/final-v3; ImageNet-1K torchvision init, all 7,000 provided images"
+ },
+ "encoders": {
+  "E1": {
+   "file": "encoders/E1_clip_vit_l14.pt",
+   "shipped_sha256": "8af5c9d153f2c38b5feb89c69e6cd9bfbc412aa27f815581689af17952dcc8d6",
+   "shipped_bytes": 1212817649,
+   "timm_id": "vit_large_patch14_clip_224.openai",
+   "base_weights_file": "pytorch_model.bin",
+   "base_weights_sha256": "eb70c15b117effa76315db43fcbd9f32a655292fc861798343939a02f561c6ae",
+   "base_weights_bytes": 1710633285,
+   "fine_tuned_on": "5,950 pool images of the provided training set (delivery fit; the 1,050 holdout images were not used)",
+   "epochs": 10,
+   "training_checkpoint_sha256": "9e3c2d0b685a00d10103c711225c38b907de0fb5893c81cc348f1ba5f35800b4",
+   "timm": "1.0.22",
+   "torch": "2.7.1+cu128",
+   "trainable_parameters": {
+    "layernorm": 102400,
+    "head": 1025
+   },
+   "source": "https://huggingface.co/timm/vit_large_patch14_clip_224.openai (revision 18d0535469bb561bf468d76c1d73aa35156c922b), OpenAI CLIP ViT-L/14 image tower, https://github.com/openai/CLIP",
+   "licence": "MIT (OpenAI CLIP repository); the timm card tags apache-2.0; licences/CLIP-LICENSE-MIT.txt",
+   "tuning": "LayerNorm parameters + linear head on the L2-normalised pooled feature"
+  },
+  "E2": {
+   "file": "encoders/E2_dinov2_vit_l14_reg4.pt",
+   "shipped_sha256": "92a9be0e677a36b0a7f3afe70f626b5ef661aab2fdab2d34f917ce998da7f5c2",
+   "shipped_bytes": 1222508440,
+   "timm_id": "vit_large_patch14_reg4_dinov2.lvd142m",
+   "base_weights_file": "model.safetensors",
+   "base_weights_sha256": "c893d72294d4c327e631ff92f428dbc14c4f93cb5581b6c5f9d89bb5d17def27",
+   "base_weights_bytes": 1217515128,
+   "fine_tuned_on": "5,950 pool images of the provided training set (delivery fit; the 1,050 holdout images were not used)",
+   "epochs": 10,
+   "training_checkpoint_sha256": "71a7cb5dadac8593289727a001016e40f5b01e33adb5efe6c41783f84bfdb327",
+   "timm": "1.0.22",
+   "torch": "2.7.1+cu128",
+   "trainable_parameters": {
+    "layernorm": 100352,
+    "head": 1025,
+    "lora": 2359296
+   },
+   "source": "https://huggingface.co/timm/vit_large_patch14_reg4_dinov2.lvd142m (revision f3c408e77602bb412aa65fb03dfa0d5f95cb3832), Meta DINOv2 ViT-L/14 with 4 registers, https://github.com/facebookresearch/dinov2",
+   "licence": "Apache-2.0; licences/DINOv2-LICENSE-Apache-2.0.txt",
+   "tuning": "LoRA r=16 alpha=32 on attention qkv and proj, plus LayerNorms and linear head; img_size 224"
+  }
+ },
+ "inference_code": {
+  "inference_script.py": "182c81a803db68cc3a0e1beb7f9c0cd2aa0f140ddbba7785ea3cc75a726ac2a0",
+  "inferencescript.py": "f76fe33a660422af9d3c98ed73a9ecc8442508b91663499b6f155a38d9abef02",
+  "deepfake_core_x1.py": "0df2718d27762a47cb163c8fcd0b2e01f12e5f01bcff90a2632bddea5125f6eb",
+  "deepfake_encoders.py": "7a7696873127368cf1e5f0c3b2a9d712919b40dfd2dc51a549739cec7c009030",
+  "release_policy.json": "2a591c40c5bc00c6328fea12ad2e66ac4019035b21beaf3460c48924977145db",
+  "requirements.txt": "2d073cd11f2f8d0d9a3ef6d024f5eeca88a9da48e807250647754b7ff7502c60"
+ },
+ "environment_of_encoder_training": {
+  "python": "3.10",
+  "torch": "2.7.1+cu128",
+  "torchvision": "0.22.1+cu128",
+  "timm": "1.0.22",
+  "numpy": "2.2.6",
+  "Pillow": "11.2.1",
+  "gpu": "NVIDIA GeForce RTX 5060 Ti"
+ },
+ "frozen_plan": "see technical-report.pdf and README.md",
+ "cnn_provenance_v3b": {
+  "metadata": {
+   "schema_version": 1,
+   "input_size": 224,
+   "normalization": "imagenet",
+   "interpolation": "PIL-bilinear",
+   "combination": "logit_mean",
+   "threshold": 0.5,
+   "temperature": 1.0,
+   "precision": "fp32",
+   "candidate": "CT_SS",
+   "purpose": "Final-v3 CT_SS all-7000 training refit. Holdout scored only by earlier full-pool checkpoints.",
+   "provenance": [
+    {
+     "architecture": "convnext_tiny",
+     "seed": 17,
+     "loss": "gce_q07",
+     "path": "<HOME>/deepfake_hackathon/final-20261102-v3/final-results/all_data_convnext_tiny/checkpoint.pt",
+     "sha256": "27d9122fd604ce63f978751f36d561dab950b40fcf336aeff269c0a1efd4ee7a"
+    },
+    {
+     "architecture": "swin_s",
+     "seed": 17,
+     "loss": "gce_q07",
+     "path": "<HOME>/deepfake_hackathon/final-20261102-v3/final-results/all_data_swin_s/checkpoint.pt",
+     "sha256": "97f47cee28603950a65e1efd89a051794f843f073d459276e07ca578ec0e9917"
+    }
+   ],
+   "protocol_sha256": "304d11814d8f52aec21cda1bea5bcfc0b8f8ea309e61781293cd60c862bb38ed"
+  },
+  "identity": {
+   "source_hashes": {
+    "pool_manifest.csv": "30f7bb575793da6ab0b119abdaa96b8377bc44645de134035517a09bc0f75c85",
+    "full_manifest.csv": "bdec1c75e68081f388e64e871be43c86865df22c51b003c8ca9cf213dcbcb5db",
+    "deepfake_core.py": "2342ba2a65c11d92920d0075d41c70f29cb0110b83c055c71e2ac8002c2d547c",
+    "deepfake_core_x1.py": "bae2a6cf83dc51593e24e0f3d19cecbeaafbd0cbc7a83caf060b88b8d775280f",
+    "scripts/x1_setup_weights.py": "448f6e03583356daad0df81f6d32516f79f4732d2e962ea15dc890866404ba88",
+    "e1_transforms.py": "de4f8a9debe0472ee94aebbc796dbe4cfa477fe89d77bccd75f53a6eac731379",
+    "e1_metrics.py": "860145f77cd5287f76c662b7730a504aafff29d81e243979d9deafb5f16bb5fd",
+    "requirements.txt": "c368d8762c692d466ffdf1d6b83fbef8fc96c5418c068039a698ce6e8c19fa93",
+    "scripts/train_e1.py": "d5156344fb47619870fc08ceab2ff124d35da7017a78d41993f9bdca8f81cd23",
+    "scripts/train_p1.py": "555fb79081eea2e86410e10f2e43c25795cfe2f86f2f90d08516cbc41c718441",
+    "scripts/analyze_p1.py": "57f3364234b2a2e786dcd2e42973b6e4f1d513b9a7f9139c87beb2987421ef59",
+    "scripts/release_p1.py": "7c81db4a8d3e100da12c48cdcb3986ca0bbc3d48fa462ca8a3aba918c5022b88",
+    "scripts/e1_checks.py": "0c25344be89e8062dfafc85f1a7911db8c072cbae9d9acb6e85d1ccd06d622d9",
+    "scripts/contract_checks.py": "f9c9142155dd2c6565e0926072dbd61bdeb4863129d3d3cb1546d2bd39e0f89d",
+    "scripts/final_cli_runner_v3.py": "4beb99a353f4ba360ff5f0e269bc48e3253cc0e6a2920166deb408b24b4bd439",
+    "scripts/final_interface_checks_v3.py": "a550622e61680e5df1c987a6883eba8a0683e8f8df1d9122306df0f66dcb3d7e",
+    "scripts/train_final_v3.py": "007c57d756c2b476d966a024c442766ca134286ba0cfcac8cf479a8179ae66da",
+    "scripts/final_inference_v3.py": "002ca64770e4f49c09a3119eb0f8ae426bebc41f1b7104d6f67b36993a9b02b0",
+    "scripts/final_release_v3.py": "18dc25b32f6ba23da9f304317408cfef87b7281dc6c2ac6cb9f765b64d1aab67",
+    "scripts/final_runner_checks_v3.py": "8bab05f5a0d92bff710a406db1d561d929834bccb61376b1f8e70a9b5b9fa09a",
+    "experiments/e1_protocol.json": "ad0f1f75abac558dca4a2e1459463b8ce71200ad7b56c0bb7acb82cbfad8d1e8",
+    "experiments/p1_protocol.json": "2fc03bea758da63d5f6504d01963e283aa5484fab3b21c0fb5300297186107ef",
+    "experiments/l1_protocol.json": "b05689a738fde3afd3f90acd4eb5dec2319cc1b2ba553b4ae44911fcaf550c8e",
+    "experiments/x1_protocol_v2.json": "6390994a878422a1079cadeb42308fc89c868b41902fc0a3a8d699004ce9e9b3",
+    "experiments/final_protocol_v3.json": "304d11814d8f52aec21cda1bea5bcfc0b8f8ea309e61781293cd60c862bb38ed",
+    "inference_script.py": "b54402e515d82b7ebced7e3d6ea1c03785583290e8c923c63ea57ea5d988bbca",
+    "inferencescript.py": "f76fe33a660422af9d3c98ed73a9ecc8442508b91663499b6f155a38d9abef02",
+    "bootstrap.sh": "50ebe9f0ed71b7b491fd09b4471c40a05cf86295fdbdec1f8955d6d93f88218c"
+   },
+   "source_hashes_sha256": "d255df31fa9b95b2f175c1b8f5d0e646330b7f4c9b6875df79aeb2b82dc42666",
+   "protocol_sha256": "304d11814d8f52aec21cda1bea5bcfc0b8f8ea309e61781293cd60c862bb38ed",
+   "full_manifest_sha256": "bdec1c75e68081f388e64e871be43c86865df22c51b003c8ca9cf213dcbcb5db",
+   "environment": {
+    "python": "3.10.22 | packaged by conda-forge | (main, Oct  6 2026, 23:02:24) [GCC 14.4.0]",
+    "torch": "2.7.1+cu128",
+    "torchvision": "0.22.1+cu128",
+    "numpy": "2.2.6",
+    "Pillow": "11.2.1",
+    "cuda": "12.8",
+    "gpu_uuid": "<GPU_UUID>"
+   }
+  },
+  "bundle_sha256": "01bbdc959f23213751d126e595b4f390d7239575a80c4800b8e62ddab8825306",
+  "inference_source_sha256": "b54402e515d82b7ebced7e3d6ea1c03785583290e8c923c63ea57ea5d988bbca",
+  "holdout_readout_receipt_sha256": "7b2ebf264fd8a6939476fa5d563187f1ec4a04be77767102e3b1c699935412e9",
+  "v3b_update": {
+   "note": "Package revision of 13 Nov 2026. inference_script.py and deepfake_core_x1.py were revised (undecodable or truncated images, duplicate file stems, no parent-folder sys.path entry, CPU run with a warning when release_policy.json is missing). Weights, preprocessing and scores are unchanged. identity.source_hashes entries 'inference_script.py' and 'deepfake_core_x1.py' and 'inference_source_sha256' carry the values of this revision; the other entries, 'source_hashes_sha256' and 'scripts/final_inference_v3.py' are the training-time record and were not changed.",
+   "previous_inference_script_sha256": "002ca64770e4f49c09a3119eb0f8ae426bebc41f1b7104d6f67b36993a9b02b0",
+   "previous_deepfake_core_x1_sha256": "0ea2ffc6c8ab9d65a5b4f383e5f91d2774b125982d95feb93a47d0fd549a3cbf"
+  }
+ }
+}

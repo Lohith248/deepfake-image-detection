@@ -1,0 +1,41 @@
+Fresh-environment GPU check of this package (run before the last file-loading changes to the script, which leave the output byte-identical), 14 Nov 2026 (IST), Windows 11, RTX 3060 Laptop 6 GB, driver 610.74
+venv: python 3.10.11 -m venv; pip install -r requirements.txt --extra-index-url https://download.pytorch.org/whl/cu126
+installed: torch 2.7.1+cu126 (cuda_available True), torchvision 0.22.1+cu126, numpy 2.2.6, Pillow 11.2.1, timm 1.0.22, huggingface_hub 2.4.0, safetensors 0.8.0, PyYAML 6.0.3 (install 4 m 52 s incl. downloads)
+package change made because of this check: README "Install and run" now gives the Windows cu126 install command (plain PyPI torch on Windows is CPU-only). No change to code, weights, fusion, preprocessing or requirements pins.
+Edge folders (11), default policy K4/fp16 encoders, device cuda:
+=== cmyk_jpg: exit=0 files=6 unique_stems=6 rows=6 ids_match_stems=True wall=39s -> OK
+   stderr: 
+   odd row: {'image_id': 'odd', 'label': '1', 'confidence': '0.99995435178474179'}
+=== gray_jpg: exit=0 files=6 unique_stems=6 rows=6 ids_match_stems=True wall=49s -> OK
+   stderr: 
+   odd row: {'image_id': 'odd', 'label': '1', 'confidence': '0.99998305939138055'}
+=== nested_subfolder: exit=0 files=5 unique_stems=5 rows=5 ids_match_stems=True wall=43s -> OK
+   stderr: Ignored 1 sidecars/subdirectories; flat-directory inference only
+   odd row: -
+=== non_image: exit=0 files=5 unique_stems=5 rows=5 ids_match_stems=True wall=38s -> OK
+   stderr: Ignored 1 sidecars/subdirectories; flat-directory inference only
+   odd row: -
+=== non_image_as_jpg: exit=0 files=6 unique_stems=6 rows=6 ids_match_stems=True wall=38s -> OK
+   stderr: WARNING: 1 undecodable image(s) scored 0.5: ['odd']
+   odd row: {'image_id': 'odd', 'label': '1', 'confidence': '0.5'}
+=== png_as_jpg: exit=0 files=6 unique_stems=6 rows=6 ids_match_stems=True wall=31s -> OK
+   stderr: 
+   odd row: {'image_id': 'odd', 'label': '1', 'confidence': '0.9999564464078069'}
+=== same_stem_jpg_png: exit=0 files=7 unique_stems=6 rows=6 ids_match_stems=True wall=39s -> OK
+   stderr: Ignored 1 sidecars/subdirectories; flat-directory inference only
+   odd row: {'image_id': 'dup', 'label': '1', 'confidence': '0.99992041042510904'}
+=== size256_jpg: exit=0 files=6 unique_stems=6 rows=6 ids_match_stems=True wall=35s -> OK
+   stderr: 
+   odd row: {'image_id': 'odd', 'label': '1', 'confidence': '0.99997374396274663'}
+=== truncated_jpg: exit=0 files=6 unique_stems=6 rows=6 ids_match_stems=True wall=36s -> OK
+   stderr: 
+   odd row: {'image_id': 'odd', 'label': '1', 'confidence': '0.98699562690858089'}
+=== upper_JPG: exit=0 files=6 unique_stems=6 rows=6 ids_match_stems=True wall=42s -> OK
+   stderr: 
+   odd row: {'image_id': 'ODD', 'label': '1', 'confidence': '0.99994575635460148'}
+=== zero_byte: exit=0 files=6 unique_stems=6 rows=6 ids_match_stems=True wall=43s -> OK
+   stderr: WARNING: 1 undecodable image(s) scored 0.5: ['odd']
+   odd row: {'image_id': 'odd', 'label': '1', 'confidence': '0.5'}
+300 pool images (judge README command shape): run 1 exit 0, 46.2 s wall, inside_process 37.6 s, 300 rows, device cuda; run 2 exit 0, 41.6 s wall, inside 35.5 s; CSVs byte-identical (cmp); stderr empty; labels in {0,1}, confidences in [0,1], ids equal the 300 input stems.
+Offline: with HTTP(S)_PROXY=http://127.0.0.1:9 and no HF_HUB_OFFLINE, gray_jpg folder: exit 0, 6 rows (timm is built with pretrained=False; weights load from the shipped files).
+No __pycache__ was created in the package (PYTHONDONTWRITEBYTECODE=1 and python -B).

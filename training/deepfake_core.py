@@ -93,7 +93,7 @@ def build_model(architecture, pretrained=False, weights_dir=None):
     return model, provenance
 
 
-def save_bundle(path, architecture, model, provenance=None, purpose='E0 smoke only; not a selected detector', training_metadata=None):
+def save_bundle(path, architecture, model, provenance=None, purpose='development bundle; not a selected detector', training_metadata=None):
     metadata = {'schema_version': 1, 'input_size': 224, 'normalization': 'imagenet',
                 'interpolation': 'PIL-bilinear', 'combination': 'probability_mean', 'threshold': .5,
                 'temperature': 1., 'provenance': provenance, 'purpose': purpose, 'training': training_metadata}

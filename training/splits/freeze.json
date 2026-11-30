@@ -1,0 +1,51 @@
+{
+  "audit_pairs_sha256": "1c80049a74c9750b14d0cee995288d6f0aeb744d74c910f5beef311a5e547555",
+  "candidate_sha256": "5bdeebdd737dc1ec3961d3af533db832488b9f0d393e580ec40efaa0c2525a0d",
+  "group_count": 6599,
+  "limitations": "Common-source similarity groups only; identity/generator disjointness not certified. No pretrained feature pass.",
+  "manifest_sha256": "995e2185f6fd8f6303c58ff58b6e421a9ec563cf58e094e9ddd19b7fcc85abfc",
+  "max_group_size": 3,
+  "metadata_sha256": "3000313a4b99d2e48f83faf0458de74161fde40e74cc6277d3c1e0a92b0c7832",
+  "method": "Deterministic largest-group-first allocation minimizing class-count target error; targets15%,17%,17%,17%,17%,17%",
+  "non_singleton_groups": 388,
+  "review_sha256": "83d320b89bfdedf7ef60b55a6ab3620af12ec7286e9280bea168645f1456c9a4",
+  "seed": 20261031,
+  "stats": {
+    "fold0": {
+      "fake": 599,
+      "fake_fraction": 0.5029387069689337,
+      "images": 1191,
+      "real": 592
+    },
+    "fold1": {
+      "fake": 599,
+      "fake_fraction": 0.5033613445378151,
+      "images": 1190,
+      "real": 591
+    },
+    "fold2": {
+      "fake": 599,
+      "fake_fraction": 0.5033613445378151,
+      "images": 1190,
+      "real": 591
+    },
+    "fold3": {
+      "fake": 599,
+      "fake_fraction": 0.5033613445378151,
+      "images": 1190,
+      "real": 591
+    },
+    "fold4": {
+      "fake": 598,
+      "fake_fraction": 0.5029436501261564,
+      "images": 1189,
+      "real": 591
+    },
+    "holdout": {
+      "fake": 528,
+      "fake_fraction": 0.5028571428571429,
+      "images": 1050,
+      "real": 522
+    }
+  }
+}

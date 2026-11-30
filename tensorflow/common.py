@@ -3,7 +3,7 @@ import csv
 from pathlib import Path
 import numpy as np
 ROOT = Path(__file__).resolve().parents[1]
-MANIFEST = ROOT / 'research/q2-step2-2026-11-10/pkg-60/pool_manifest.csv'
+MANIFEST = ROOT / 'pool_manifest.csv'
 BUNDLE = ROOT / 'runs/final-primary-v3/delivery/model_weights.pt'
 MEAN = np.array([.485, .456, .406], np.float32)
 STD = np.array([.229, .224, .225], np.float32)
