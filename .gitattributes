@@ -1,1 +1,3 @@
 * text=auto eol=lf
+logs/f1.json -text
+release_policy.json -text
